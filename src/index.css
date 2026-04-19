@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@500;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", sans-serif;
+  
+  --color-brand-pink: #FE7BB0;
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased min-h-screen text-black;
+    background-color: #FFF0F5; /* Lavender Blush - A perfect elegant light pink */
+    background-attachment: fixed;
+  }
+  
+  h1, h2, h3, .font-display {
+    @apply font-display tracking-tight uppercase;
+  }
+}
+
+@layer utilities {
+  .animate-spin-slow {
+    animation: spin 8s linear infinite;
+  }
+  .pink-gradient {
+    background: linear-gradient(135deg, #FE7BB0 0%, #FF99C2 100%);
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

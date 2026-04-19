@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Produto",
+      "description": "Um óculos ou acessório disponível para venda",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Nome do produto" },
+        "description": { "type": "string", "description": "Descrição detalhada" },
+        "price": { "type": "number", "description": "Preço do produto" },
+        "imageUrl": { "type": "string", "description": "URL da imagem externa" },
+        "category": { "type": "string", "description": "Categoria (Armações, Sol, Infantil, etc.)" },
+        "stock": { "type": "integer", "description": "Quantidade em estoque" }
+      },
+      "required": ["name", "price", "imageUrl"]
+    },
+    "Setting": {
+      "title": "Configuração",
+      "description": "Configurações globais da landing page",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "phone": { "type": "string" },
+        "instagram": { "type": "string" },
+        "facebook": { "type": "string" },
+        "tiktok": { "type": "string" },
+        "youtube": { "type": "string" },
+        "address": { "type": "string" },
+        "mapUrl": { "type": "string" },
+        "promoBannerUrl": { "type": "string" },
+        "primaryColor": { "type": "string" },
+        "secondaryColor": { "type": "string" },
+        "assistantPrompt": { "type": "string" }
+      }
+    },
+    "Order": {
+      "title": "Pedido",
+      "description": "Resumo de pedido enviado ao WhatsApp",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "object" } },
+        "total": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Coleção de produtos da loja"
+    },
+    "/settings/{settingId}": {
+      "schema": "Setting",
+      "description": "Configurações globais (geralmente document 'global')"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Log de pedidos realizados"
+    }
+  }
+}
