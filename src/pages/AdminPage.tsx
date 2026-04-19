@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   Plus, 
   Trash2, 
@@ -93,19 +94,32 @@ export default function AdminPage({ settings }: AdminPageProps) {
     };
   }, [isAuthenticated, settings]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setIsAuthenticated(true);
+        sessionStorage.setItem('admin_auth', 'true');
+      } else {
+        setIsAuthenticated(false);
+        sessionStorage.removeItem('admin_auth');
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginForm.username === 'adminpoderosa' && loginForm.password === 'poderosa4321') {
-      setIsAuthenticated(true);
-      sessionStorage.setItem('admin_auth', 'true');
-    } else {
-      alert("Usuário ou senha incorretos!");
+    try {
+      const email = loginForm.username.includes('@') ? loginForm.username : `${loginForm.username}@poderosa.com`;
+      await signInWithEmailAndPassword(auth, email, loginForm.password);
+    } catch (error: any) {
+      console.error("Login error:", error);
+      alert("Erro ao entrar: " + (error.code === 'auth/user-not-found' ? "Usuário não cadastrado no Firebase." : "Credenciais inválidas."));
     }
   };
 
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    sessionStorage.removeItem('admin_auth');
+  const handleLogout = async () => {
+    await logout();
   };
 
   const handleAddProduct = async () => {
@@ -165,7 +179,7 @@ export default function AdminPage({ settings }: AdminPageProps) {
             </button>
           </form>
           
-          <a href="/" className="block text-xs font-bold text-gray-400 hover:text-black uppercase">Voltar para o site</a>
+          <Link to="/" className="block text-xs font-bold text-gray-400 hover:text-black uppercase">Voltar para o site</Link>
         </div>
       </div>
     );

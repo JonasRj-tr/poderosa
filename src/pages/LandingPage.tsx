@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShoppingBag, 
@@ -499,12 +500,12 @@ export default function LandingPage({ settings }: LandingPageProps) {
             <div className="text-[10px] font-bold text-gray-300 tracking-widest uppercase">
               © {new Date().getFullYear()} {brandName} — TODOS OS DIREITOS RESERVADOS.
             </div>
-            <a 
-              href="/admin" 
+            <Link 
+              to="/admin" 
               className="text-[10px] font-bold text-gray-300 hover:text-brand-pink tracking-widest uppercase transition-colors"
             >
               Área Administrativa
-            </a>
+            </Link>
           </div>
         </div>
       </footer>
