@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   ShoppingBag, 
   Phone, 
@@ -175,7 +175,7 @@ export default function LandingPage({ settings }: LandingPageProps) {
         <div className="hidden md:flex gap-8 font-display text-sm font-bold">
           <a href="#home" className="hover:text-brand-pink transition-colors">INÍCIO</a>
           <a href="#produtos" className="hover:text-brand-pink transition-colors">PRODUTOS</a>
-          <a href="#promo" className="hover:text-brand-pink transition-colors">OFERTA</a>
+          <a href="#home" className="hover:text-brand-pink transition-colors">OFERTA</a>
           <a href="#contato" className="hover:text-brand-pink transition-colors">CONTATO</a>
         </div>
         <div className="flex gap-4">
@@ -263,34 +263,6 @@ export default function LandingPage({ settings }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Promotion Area (Mandatory Image) */}
-      <section id="promo" className="py-20 px-6 bg-gray-50">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-12 items-center">
-          <div className="flex-1">
-             <div className="relative border-8 border-brand-pink p-2 bg-white -rotate-2 shadow-2xl">
-                <img 
-                  src={promoImage} 
-                  alt="Promoção Especial" 
-                  className="w-full h-auto"
-                  referrerPolicy="no-referrer"
-                />
-             </div>
-          </div>
-          <div className="flex-1 space-y-8">
-            <h2 className="text-5xl md:text-7xl font-black leading-none">
-              OFERTA <br />
-              <span className="text-brand-pink">IMPERDÍVEL</span>
-            </h2>
-            <p className="text-xl text-gray-600">
-              Não perca esta oportunidade! Garanta seu óculos completo com as cores e o estilo da estação. Promoção válida por tempo limitado.
-            </p>
-            <a href={`https://wa.me/${whatsappNumber}?text=Quero aproveitar a promoção do flyer!`} className="inline-flex bg-brand-pink text-white px-10 py-5 rounded-full font-display font-black text-xl hover:scale-105 transition-transform items-center gap-3">
-              GARANTIR AGORA <MessageCircle />
-            </a>
-          </div>
-        </div>
-      </section>
-
       {/* Shop / Products Grid */}
       <section id="produtos" className="py-20 px-6 relative">
         <div className="max-w-7xl mx-auto">
@@ -373,7 +345,7 @@ export default function LandingPage({ settings }: LandingPageProps) {
               <div className="w-14 h-14 bg-brand-pink text-white rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <Search size={30} strokeWidth={2.5} />
               </div>
-              <h3 className="text-2xl font-black mb-3 text-black">EXAME GRÁTIS</h3>
+              <h3 className="text-2xl font-black mb-3 text-black uppercase">Exame de vista computadorizado</h3>
               <p className="text-gray-600 text-lg">Exame computadorizado gratuito com a compra do kit. Cuide da sua visão sem custo extra.</p>
             </motion.div>
 
@@ -418,7 +390,7 @@ export default function LandingPage({ settings }: LandingPageProps) {
               <div className="w-14 h-14 bg-brand-pink text-white rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <Globe size={30} strokeWidth={2.5} />
               </div>
-              <h3 className="text-2xl font-black mb-3 text-black">ANTI LUZ AZUL</h3>
+              <h3 className="text-2xl font-black mb-3 text-black uppercase">Anti Blue</h3>
               <p className="text-gray-600 text-lg">Lentes com filtro para quem usa celular e computador. Menos cansaço visual no dia a dia.</p>
             </motion.div>
 
@@ -433,8 +405,8 @@ export default function LandingPage({ settings }: LandingPageProps) {
               <div className="w-14 h-14 bg-brand-pink text-white rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <Search size={30} strokeWidth={2.5} />
               </div>
-              <h3 className="text-2xl font-black mb-3 text-black">QUALIDADE TOTAL</h3>
-              <p className="text-gray-600 text-lg">Marcas de qualidade com garantia em todos os produtos. Antirreflexo e tratamentos especiais.</p>
+              <h3 className="text-2xl font-black mb-3 text-black uppercase">QUALIDADE TOTAL</h3>
+              <p className="text-gray-600 text-lg">Marcas de qualidade com garantia em todos os produtos. Anti - Reflexo e tratamentos especiais.</p>
             </motion.div>
 
             {/* Card 6 */}

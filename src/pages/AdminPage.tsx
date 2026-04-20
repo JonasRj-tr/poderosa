@@ -10,9 +10,11 @@ import {
   Save,
   Check,
   AlertCircle,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Globe,
+  Loader2
 } from 'lucide-react';
-import { db, auth, logout } from '../lib/firebase';
+import { db, auth, logout, signInWithEmailAndPassword, onAuthStateChanged } from '../lib/firebase';
 import { 
   collection, 
   onSnapshot, 
@@ -25,7 +27,6 @@ import {
   orderBy
 } from 'firebase/firestore';
 import { Product, Settings, Order } from '../types';
-import { onAuthStateChanged } from 'firebase/auth';
 
 interface AdminPageProps {
   settings: Settings | null;
@@ -37,6 +38,7 @@ export default function AdminPage({ settings }: AdminPageProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [activeTab, setActiveTab] = useState<'products' | 'settings' | 'orders'>('products');
+  const [authLoading, setAuthLoading] = useState(true);
 
   // Product Form
   const [newProduct, setNewProduct] = useState<Partial<Product>>({
@@ -66,14 +68,6 @@ export default function AdminPage({ settings }: AdminPageProps) {
   });
 
   useEffect(() => {
-    // Check if previously authenticated in this session
-    const savedAuth = sessionStorage.getItem('admin_auth');
-    if (savedAuth === 'true') {
-      setIsAuthenticated(true);
-    }
-  }, []);
-
-  useEffect(() => {
     if (!isAuthenticated) return;
     
     const unsubProds = onSnapshot(query(collection(db, 'products'), orderBy('name')), (snap) => {
@@ -94,32 +88,73 @@ export default function AdminPage({ settings }: AdminPageProps) {
     };
   }, [isAuthenticated, settings]);
 
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
   useEffect(() => {
+    // Escuta mudanças no estado de autenticação do Firebase - Fonte Única de Verdade
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setIsAuthenticated(true);
-        sessionStorage.setItem('admin_auth', 'true');
-      } else {
-        setIsAuthenticated(false);
-        sessionStorage.removeItem('admin_auth');
-      }
+      setIsAuthenticated(!!user);
+      setAuthLoading(false);
     });
     return () => unsub();
   }, []);
 
+  const formatDate = (timestamp: any) => {
+    if (!timestamp) return 'Sem data';
+    try {
+      if (typeof timestamp.toDate === 'function') {
+        return timestamp.toDate().toLocaleString();
+      }
+      if (timestamp instanceof Date) {
+        return timestamp.toLocaleString();
+      }
+      if (timestamp.seconds) {
+        return new Date(timestamp.seconds * 1000).toLocaleString();
+      }
+      return String(timestamp);
+    } catch (e) {
+      return 'Data inválida';
+    }
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoggingIn) return;
+    
+    setIsLoggingIn(true);
     try {
-      const email = loginForm.username.includes('@') ? loginForm.username : `${loginForm.username}@poderosa.com`;
-      await signInWithEmailAndPassword(auth, email, loginForm.password);
+      // Tenta fazer o login com o e-mail e senha fornecidos
+      await signInWithEmailAndPassword(auth, loginForm.username, loginForm.password);
     } catch (error: any) {
       console.error("Login error:", error);
-      alert("Erro ao entrar: " + (error.code === 'auth/user-not-found' ? "Usuário não cadastrado no Firebase." : "Credenciais inválidas."));
+      let msg = "Verifique seus dados e tente novamente.";
+      
+      if (error.code === 'auth/invalid-email') {
+        msg = "O formato do e-mail digitado é inválido.";
+      } else if (error.code === 'auth/user-not-found') {
+        msg = "Nenhum usuário encontrado com este e-mail.";
+      } else if (error.code === 'auth/wrong-password') {
+        msg = "Senha incorreta para este usuário.";
+      } else if (error.code === 'auth/invalid-credential') {
+        msg = "E-mail ou senha incorretos. Verifique suas credenciais.";
+      } else if (error.code === 'auth/too-many-requests') {
+        msg = "Muitas tentativas falhas. Tente novamente mais tarde.";
+      }
+      
+      alert(`⚠️ Erro de Acesso: \n${msg}\n\nLembre-se: Você precisa primeiro criar este usuário no Painel do Firebase (aba 'Users').`);
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
   const handleLogout = async () => {
-    await logout();
+    try {
+      await logout();
+      setIsAuthenticated(false);
+      sessionStorage.removeItem('admin_auth');
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
   };
 
   const handleAddProduct = async () => {
@@ -143,6 +178,17 @@ export default function AdminPage({ settings }: AdminPageProps) {
     alert("Configurações salvas!");
   };
 
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="w-10 h-10 animate-spin text-brand-pink" />
+          <p className="font-bold text-gray-500 uppercase tracking-widest text-xs">Carregando Painel...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
@@ -152,13 +198,14 @@ export default function AdminPage({ settings }: AdminPageProps) {
           
           <form onSubmit={handleLogin} className="space-y-4 text-left">
             <div>
-              <label className="text-[10px] font-black text-gray-400 uppercase">Usuário</label>
+              <label className="text-[10px] font-black text-gray-400 uppercase">E-mail de Acesso</label>
               <input 
-                type="text"
+                type="email"
                 value={loginForm.username}
                 onChange={e => setLoginForm({...loginForm, username: e.target.value})}
-                className="w-full bg-gray-50 border-none rounded-xl px-4 py-3 mt-1"
-                placeholder="admin..."
+                className="w-full bg-gray-50 border-none rounded-xl px-4 py-3 mt-1 focus:ring-2 focus:ring-brand-pink outline-none transition-all"
+                placeholder="exemplo@poderosa.com"
+                required
               />
             </div>
             <div>
@@ -167,15 +214,25 @@ export default function AdminPage({ settings }: AdminPageProps) {
                 type="password"
                 value={loginForm.password}
                 onChange={e => setLoginForm({...loginForm, password: e.target.value})}
-                className="w-full bg-gray-50 border-none rounded-xl px-4 py-3 mt-1"
+                className="w-full bg-gray-50 border-none rounded-xl px-4 py-3 mt-1 focus:ring-2 focus:ring-brand-pink outline-none transition-all"
                 placeholder="••••••••"
+                required
               />
             </div>
             <button 
               type="submit"
-              className="w-full bg-black text-white py-4 rounded-2xl font-bold hover:bg-brand-pink transition-colors mt-4"
+              disabled={isLoggingIn}
+              className={`w-full py-4 rounded-2xl font-bold transition-all mt-4 flex items-center justify-center gap-2 ${
+                isLoggingIn ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-black text-white hover:bg-brand-pink'
+              }`}
             >
-              ENTRAR NO PAINEL
+              {isLoggingIn ? (
+                <>
+                  <Loader2 className="animate-spin" size={20} /> ENTRANDO...
+                </>
+              ) : (
+                'ENTRAR NO PAINEL'
+              )}
             </button>
           </form>
           
@@ -466,11 +523,11 @@ export default function AdminPage({ settings }: AdminPageProps) {
                     {orders.map(order => (
                       <tr key={order.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
                         <td className="px-6 py-4 text-xs font-bold text-gray-400">
-                          {order.createdAt?.toDate().toLocaleString()}
+                          {formatDate(order.createdAt)}
                         </td>
                         <td className="px-6 py-4 font-black text-sm uppercase">{order.customerName}</td>
                         <td className="px-6 py-4 text-sm text-gray-600">
-                          {order.items.map(i => `${i.quantity}x ${i.productName}`).join(', ')}
+                          {order.items?.map(i => `${i.quantity}x ${i.productName}`).join(', ') || 'Nenhum item'}
                         </td>
                         <td className="px-6 py-4 text-right font-black text-brand-pink">R$ {order.total.toFixed(2)}</td>
                       </tr>
